@@ -85,6 +85,21 @@ export default function BuilderPage() {
 			})
 
 			if (!response.ok) {
+				// The server sends a readable reason for limits (429) and
+				// oversized input (413); show it instead of inviting a retry.
+				if (response.status === 429 || response.status === 413) {
+					const reason = await response
+						.json()
+						.then((body: { error?: unknown }) =>
+							typeof body.error === 'string' ? body.error : null
+						)
+						.catch(() => null)
+					if (reason) {
+						setError(reason)
+						toastError(reason)
+						return
+					}
+				}
 				throw new Error('Failed to generate content')
 			}
 

@@ -52,6 +52,7 @@ export function ResumeInput({ value, onChange }: ResumeInputProps) {
 				onChange={handleResumeChange}
 				placeholder="Paste your resume here... Include your experience, skills, education, and any relevant information that would help create a tailored cover letter."
 				rows={8}
+				maxLength={12000}
 				className="w-full"
 				autoResize
 			/>

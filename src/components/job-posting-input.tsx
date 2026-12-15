@@ -41,6 +41,7 @@ export function JobPostingInput({ value, onChange }: JobPostingInputProps) {
 					onChange={handleJobPostingChange}
 					placeholder="Paste the job posting here... Include the job description, requirements, and any specific details about the role."
 					rows={6}
+					maxLength={8000}
 					className="w-full"
 					autoResize
 				/>

@@ -10,10 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 
 - Locked down the OpenAI generate function (`netlify/functions/generate.mjs`): no wildcard CORS; only the production origin, this site's Netlify deploy previews, and localhost under `netlify dev` are accepted.
-- Added a server-side daily rate limit in Netlify Blobs (10 requests per visitor IP, 200 site-wide per UTC day), counted before OpenAI is called. The 11th request gets 429 with `Retry-After`. If the counter store is unavailable the function returns 503 and does not call OpenAI.
+- Added a server-side daily rate limit in Netlify Blobs (10 requests per visitor, an IPv6 /64 counting as one, and 200 site-wide per UTC day), counted before OpenAI is called. The 11th request gets 429 with `Retry-After`. If the counter store is unavailable the function returns 503 and does not call OpenAI.
 - Capped input (64 KB body, 12,000-character resume, 8,000-character job posting) and output (1,000 tokens); `tone` and `type` accept known values only.
 - The model is a server setting (`OPENAI_MODEL`, default `gpt-6-luna`); `gpt-3.5-turbo` is no longer used.
 - Removed `OPENAI_API_KEY` from the `env` block in `next.config.ts`, which makes a value available to client bundles.
+- Netlify builds on Node 26 (`NODE_VERSION`): the rate-limit store (`@netlify/blobs` 11) needs Node 22.12 or newer.
+- The builder page shows the server's reason for a 429 or 413, and the inputs carry the same length limits as the server.
 - Removed the function's separate `package.json` (it asked for `openai` ^4 with no lockfile); the function now uses the root lockfile.
 
 ## [1.0.1] - 2024-12-19
