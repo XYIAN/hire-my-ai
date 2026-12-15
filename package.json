@@ -6,10 +6,12 @@
 		"dev": "next dev --turbopack",
 		"build": "next build",
 		"start": "next start",
-		"lint": "next lint"
+		"lint": "next lint",
+		"test": "node --test tests/"
 	},
 	"dependencies": {
 		"@hookform/resolvers": "^5.1.1",
+		"@netlify/blobs": "^11.1.13",
 		"html2pdf.js": "^0.10.3",
 		"next": "15.3.4",
 		"openai": "^5.8.2",
