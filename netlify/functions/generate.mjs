@@ -256,3 +256,7 @@ export function createGenerateHandler({
 }
 
 export default createGenerateHandler()
+
+// Serve the function at the path the builder page calls. With a custom path
+// the function is no longer reachable at /.netlify/functions/generate.
+export const config = { path: '/api/generate' }

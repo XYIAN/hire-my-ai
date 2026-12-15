@@ -29,7 +29,7 @@ An AI-powered content generator that helps job seekers create tailored cover let
 
 ## Status of the generate endpoint
 
-> **The generate function is not wired into the Netlify deploy.** On the live site and on deploy previews, `POST /api/generate` returns 404, so the Generate button fails. The site's "functions directory" setting in the Netlify UI points at `.next/serverless`, which does not exist, and `netlify.toml` does not override it, so `netlify/functions` is never scanned. This stays true until PR #12 (`feat: wire the generate function into the Netlify deploy`) merges. That PR is a separate decision because it turns on a public endpoint that spends the OpenAI key.
+`netlify.toml` points Netlify at `netlify/functions`, and the function serves `POST /api/generate` itself (`config.path`). Once this is deployed, the endpoint is public and spends the site's OpenAI key, bounded by the daily caps described under "Security design".
 
 ## Getting Started
 
@@ -67,10 +67,10 @@ An AI-powered content generator that helps job seekers create tailored cover let
 
    ```bash
    npm run dev        # pages only, http://localhost:3000 (no /api/generate)
-   netlify dev        # pages and the function, http://localhost:8888
+   netlify dev        # pages and /api/generate, http://localhost:8888
    ```
 
-   The API is a Netlify Function, not a Next.js route, so `npm run dev` alone has no `/api/generate`. `netlify dev` runs Next.js and the functions in `netlify/functions` together and sets `NETLIFY_DEV=true`, which is what lets the function accept requests from `http://localhost`. `netlify dev` serves the function at `/.netlify/functions/generate`; the `/api/generate` path the page calls is added by PR #12.
+   The API is a Netlify Function, not a Next.js route, so `npm run dev` alone has no `/api/generate`. `netlify dev` runs Next.js and the functions in `netlify/functions` together and sets `NETLIFY_DEV=true`, which is what lets the function accept requests from `http://localhost`.
 
 ## Usage
 
@@ -160,7 +160,7 @@ Set these in the Netlify UI for deploys, or in `.env` for `netlify dev`. See `.e
 
 The site deploys to Netlify from `main`. `netlify.toml` sets the build command (`npm run build`), the publish directory (`.next`), Node 26 and the `@netlify/plugin-nextjs` plugin. Set `OPENAI_API_KEY` in the Netlify UI.
 
-The API only exists on Netlify: it is a Netlify Function and uses Netlify Blobs for its rate limit. Deploying the pages elsewhere gives a site whose Generate button has nothing to call. See "Status of the generate endpoint" above for the current state on Netlify itself.
+The API only exists on Netlify: it is a Netlify Function and uses Netlify Blobs for its rate limit. Deploying the pages elsewhere gives a site whose Generate button has nothing to call.
 
 ## Development
 

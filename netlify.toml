@@ -8,7 +8,6 @@
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 
-[[redirects]]
-  from = "/api/*"
-  to = "/.netlify/functions/api/:splat"
-  status = 200
+# Overrides the "functions directory" setting in the Netlify UI.
+[functions]
+  directory = "netlify/functions"

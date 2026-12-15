@@ -199,3 +199,8 @@ test('missing key gives a generic 500; OpenAI failures never leak the key or ups
 		assert.equal((text + JSON.stringify([...response.headers])).includes(FAKE_KEY), false)
 	}
 })
+
+test('is served at the path the builder page calls', async () => {
+	const { config } = await import('../netlify/functions/generate.mjs')
+	assert.deepEqual(config, { path: '/api/generate' })
+})
