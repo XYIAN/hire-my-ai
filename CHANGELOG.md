@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Pinned Node 26 in `.nvmrc`, set `engines.node` to `>=24`, and moved `@types/node` to 26.
+
 ### Security
 
 - Locked down the OpenAI generate function (`netlify/functions/generate.mjs`): no wildcard CORS; only the production origin, this site's Netlify deploy previews, and localhost under `netlify dev` are accepted.
