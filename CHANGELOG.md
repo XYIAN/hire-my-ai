@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- README: the API is the Netlify function, not `src/app/api` routes; documented the environment variables, Node 26, `netlify dev`, the security design, and that the function is not yet wired into the Netlify deploy. Added `.env.example`.
+
 ### Changed
 
 - Pinned Node 26 in `.nvmrc`, set `engines.node` to `>=24`, and moved `@types/node` to 26.
