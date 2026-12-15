@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Pinned Node 26 in `.nvmrc`, set `engines.node` to `>=24`, and moved `@types/node` to 26.
+- Upgraded to Next.js 16.5 and React 19.3 (`eslint-config-next` 16, `@netlify/plugin-nextjs` 5.16). `npm run lint` now runs `eslint .` with the native flat config, since `next lint` no longer exists. Removed the `postcss` override, which Next 16 does not need.
+- Removed the catch-all `/* -> /index.html` redirect from `netlify.toml`: it is single-page-app configuration and the Next.js runtime serves every route itself.
+- The result page reads its content from the URL during render, and the resume field loads the saved resume without setting state inside an effect (new React hooks lint rules).
 
 ### Security
 

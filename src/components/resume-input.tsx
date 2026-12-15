@@ -1,7 +1,7 @@
 'use client'
 
 import { InputTextarea } from 'primereact/inputtextarea'
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useRef, useCallback, useSyncExternalStore } from 'react'
 import { storageUtils } from '@/utils/storage'
 
 interface ResumeInputProps {
@@ -9,21 +9,28 @@ interface ResumeInputProps {
 	onChange: (value: string) => void
 }
 
+const subscribeNever = () => () => {}
+
 export function ResumeInput({ value, onChange }: ResumeInputProps) {
-	const [isLoading, setIsLoading] = useState(true)
-	const [isInitialized, setIsInitialized] = useState(false)
+	// False on the server and during hydration, true in the browser after it:
+	// the saved resume lives in localStorage, so show the placeholder until then.
+	const isClient = useSyncExternalStore(
+		subscribeNever,
+		() => true,
+		() => false
+	)
+	const isLoading = !isClient
+	const hasLoadedSaved = useRef(false)
 
 	useEffect(() => {
 		// Load saved resume on component mount only once
-		if (!isInitialized) {
-			const savedResume = storageUtils.getResume()
-			if (savedResume && savedResume !== value) {
-				onChange(savedResume)
-			}
-			setIsInitialized(true)
-			setIsLoading(false)
+		if (hasLoadedSaved.current) return
+		hasLoadedSaved.current = true
+		const savedResume = storageUtils.getResume()
+		if (savedResume && savedResume !== value) {
+			onChange(savedResume)
 		}
-	}, [isInitialized, onChange, value])
+	}, [onChange, value])
 
 	const handleResumeChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
 		const newValue = e.target.value

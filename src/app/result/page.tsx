@@ -13,18 +13,18 @@ function ResultContent() {
 	const router = useRouter()
 	const { success, error: toastError } = useWizardToast()
 	const searchParams = useSearchParams()
-	const [content, setContent] = useState('')
 	const [isExporting, setIsExporting] = useState(false)
 
+	// The content comes straight from the URL, so it is derived, not state.
+	const contentParam = searchParams.get('content')
+	const content = contentParam ? decodeURIComponent(contentParam) : ''
+
 	useEffect(() => {
-		const contentParam = searchParams.get('content')
-		if (contentParam) {
-			setContent(decodeURIComponent(contentParam))
-		} else {
-			// Redirect to builder if no content
+		// Redirect to builder if no content
+		if (!contentParam) {
 			router.push('/builder')
 		}
-	}, [searchParams, router])
+	}, [contentParam, router])
 
 	const handleExportPDF = async () => {
 		if (typeof window === 'undefined') return
