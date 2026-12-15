@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- Cleared the remaining `npm audit` findings (now 0): `openai` 7, `zod` 4 with `@hookform/resolvers` 7, and Tailwind 4.1.18 (the last 4.1 patch), whose build tool no longer depends on `tar`. Tailwind is pinned to 4.1.x.
+- Added tests that run the generate handler with the real `openai` SDK against a local stub server.
 - Locked down the OpenAI generate function (`netlify/functions/generate.mjs`): no wildcard CORS; only the production origin, this site's Netlify deploy previews, and localhost under `netlify dev` are accepted.
 - Added a server-side daily rate limit in Netlify Blobs (10 requests per visitor, an IPv6 /64 counting as one, and 200 site-wide per UTC day), counted before OpenAI is called. The 11th request gets 429 with `Retry-After`. If the counter store is unavailable the function returns 503 and does not call OpenAI.
 - Capped input (64 KB body, 12,000-character resume, 8,000-character job posting) and output (1,000 tokens); `tone` and `type` accept known values only.
