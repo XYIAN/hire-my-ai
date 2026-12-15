@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Wired the generate function into the Netlify deploy: `netlify.toml` sets the functions directory to `netlify/functions`, and the function serves `/api/generate` through `config.path`. The `/api/*` redirect to a function that did not exist is removed.
+
 ### Documentation
 
 - README: the API is the Netlify function, not `src/app/api` routes; documented the environment variables, Node 26, `netlify dev`, the security design, and that the function is not yet wired into the Netlify deploy. Added `.env.example`.
