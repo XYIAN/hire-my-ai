@@ -23,10 +23,28 @@ test('a long letter is stored whole and nothing is URL-encoded', () => {
 	assert.equal(s.map.get(RESULT_KEY), text)
 })
 
-test('missing, blocked or throwing storage reads as empty instead of crashing', () => {
+test('missing storage reads as empty', () => {
 	assert.equal(readResult(memoryStorage()), '')
 	assert.equal(readResult(null), '')
-	const broken = { getItem() { throw new Error('blocked') }, setItem() { throw new Error('full') } }
-	assert.doesNotThrow(() => saveResult('x', broken))
-	assert.equal(readResult(broken), '')
+})
+
+test('blocked or full storage keeps the paid result in memory instead of losing it', () => {
+	const broken = {
+		getItem() {
+			throw new Error('blocked')
+		},
+		setItem() {
+			throw new Error('full')
+		},
+	}
+	assert.doesNotThrow(() => saveResult('generated letter', broken))
+	assert.equal(readResult(broken), 'generated letter')
+	// No storage at all (for example sessionStorage itself throws on access).
+	saveResult('second letter', null)
+	assert.equal(readResult(null), 'second letter')
+	// A later successful save clears the fallback so it cannot shadow newer data.
+	const ok = memoryStorage()
+	saveResult('third', ok)
+	assert.equal(readResult(memoryStorage()), '')
+	assert.equal(readResult(ok), 'third')
 })

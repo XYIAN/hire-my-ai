@@ -13,18 +13,24 @@ function session(): StorageLike | null {
 	}
 }
 
+// If sessionStorage is blocked or full, the text is kept here so a client-side navigation from
+// /builder to /result still works. It does not survive a reload, which is the best we can do.
+let memoryFallback = ''
+
 export function saveResult(content: string, storage: StorageLike | null = session()): void {
 	try {
-		storage?.setItem(RESULT_KEY, content)
+		if (!storage) throw new Error('no storage')
+		storage.setItem(RESULT_KEY, content)
+		memoryFallback = ''
 	} catch {
-		// Storage can be full or blocked; the result page then sends the user back to the builder.
+		memoryFallback = content
 	}
 }
 
 export function readResult(storage: StorageLike | null = session()): string {
 	try {
-		return storage?.getItem(RESULT_KEY) ?? ''
+		return storage?.getItem(RESULT_KEY) || memoryFallback
 	} catch {
-		return ''
+		return memoryFallback
 	}
 }
