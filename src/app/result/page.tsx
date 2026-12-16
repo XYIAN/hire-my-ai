@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useState, Suspense } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useRouter } from 'next/navigation'
+import { readResult } from '@/utils/result-handoff'
 import { useWizardToast } from '@/hooks/use-wizard-toast'
 import { PageHeader } from '@/components/result/page-header'
 import { ActionButtons } from '@/components/result/action-buttons'
@@ -9,22 +10,25 @@ import { ContentDisplay } from '@/components/result/content-display'
 import { InfoMessage } from '@/components/result/info-message'
 import { LoadingState } from '@/components/result/loading-state'
 
+const subscribe = () => () => {}
+
 function ResultContent() {
 	const router = useRouter()
 	const { success, error: toastError } = useWizardToast()
-	const searchParams = useSearchParams()
 	const [isExporting, setIsExporting] = useState(false)
 
-	// The content comes straight from the URL, so it is derived, not state.
-	const contentParam = searchParams.get('content')
-	const content = contentParam ? decodeURIComponent(contentParam) : ''
+	// The text is handed over through sessionStorage (never the URL), so it is read, not decoded.
+	const content = useSyncExternalStore(subscribe, readResult, () => '')
+
+	// False while hydrating, so the empty server snapshot is never mistaken for "no content".
+	const hydrated = useSyncExternalStore(subscribe, () => true, () => false)
 
 	useEffect(() => {
 		// Redirect to builder if no content
-		if (!contentParam) {
+		if (hydrated && !content) {
 			router.push('/builder')
 		}
-	}, [contentParam, router])
+	}, [hydrated, content, router])
 
 	const handleExportPDF = async () => {
 		if (typeof window === 'undefined') return
@@ -96,9 +100,5 @@ function ResultContent() {
 }
 
 export default function ResultPage() {
-	return (
-		<Suspense fallback={<LoadingState />}>
-			<ResultContent />
-		</Suspense>
-	)
+	return <ResultContent />
 }
