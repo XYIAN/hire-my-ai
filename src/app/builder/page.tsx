@@ -13,6 +13,7 @@ import { GenerateButton } from '@/components/builder/generate-button'
 import { storageUtils } from '@/utils/storage'
 import { FormData, GenerationType } from '@/types'
 import { useWizardToast } from '@/hooks/use-wizard-toast'
+import { saveResult } from '@/utils/result-handoff'
 
 export default function BuilderPage() {
 	const router = useRouter()
@@ -113,7 +114,8 @@ export default function BuilderPage() {
 
 			success(successMessages[type])
 			// Navigate to result page with the generated content
-			router.push(`/result?content=${encodeURIComponent(result.content)}`)
+			saveResult(result.content)
+			router.push('/result')
 		} catch (err) {
 			setError('Failed to generate content. Please try again.')
 			toastError('The wizard encountered a problem. Please try again!')
